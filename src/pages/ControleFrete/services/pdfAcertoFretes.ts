@@ -3,7 +3,7 @@ import { Caminhao } from '../../../services/caminhaoService';
 import { Reboque } from '../../../services/reboqueService';
 import { FreteCaminhao } from '../../../services/freteCaminhaoService';
 import { formatCurrency, addLogo, calcularValoresPorCaminhao } from './pdfUtils';
-import { formatDisplayDate } from '../../../services/dateUtils';
+import { formatDisplayDate, toISODateString } from '../../../services/dateUtils';
 
 export interface PDFDataAcerto {
   fretesAcerto: Frete[];
@@ -154,7 +154,16 @@ export const gerarPDFAcerto = async (data: PDFDataAcerto) => {
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(8);
 
-      fretesAcerto.forEach((frete, index) => {
+      // Garantir ordenação ascendente (do mais antigo para o mais recente)
+      const fretesOrdenados = [...fretesAcerto].sort((a, b) => {
+        const dateA = a.data_emissao ? toISODateString(a.data_emissao) : '';
+        const dateB = b.data_emissao ? toISODateString(b.data_emissao) : '';
+        const cmp = dateA.localeCompare(dateB);
+        if (cmp !== 0) return cmp;
+        return (a.id || 0) - (b.id || 0);
+      });
+
+      fretesOrdenados.forEach((frete, index) => {
         if (currentY + 20 > pageHeight - 40) {
           doc.addPage();
           currentY = 20;

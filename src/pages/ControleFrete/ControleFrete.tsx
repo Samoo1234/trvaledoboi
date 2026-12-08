@@ -471,6 +471,14 @@ const ControleFrete: React.FC = () => {
         return true;
       });
     }
+    // Ordenar do mais antigo para o mais recente (ascendente)
+    filtrados.sort((a, b) => {
+      const dateA = a.data_emissao ? toISODateString(a.data_emissao) : '';
+      const dateB = b.data_emissao ? toISODateString(b.data_emissao) : '';
+      const cmp = dateA.localeCompare(dateB);
+      if (cmp !== 0) return cmp;
+      return (a.id || 0) - (b.id || 0);
+    });
     setFretesAcerto(filtrados);
   };
 
